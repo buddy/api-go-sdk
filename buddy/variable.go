@@ -77,10 +77,9 @@ type Variables struct {
 // empty slice removes every rule of that kind; the default level itself cannot be changed
 // while rules still exist.
 //
-// Update replaces AllowedPipelines, AllowedSandboxes and AllowedEnvironments as a whole,
-// and leaving one of them nil removes every rule of that kind as well, so send the current
-// rules back with every update that should keep them. All environment rules for one
-// environment must use the same AccessLevel.
+// Update replaces each of AllowedPipelines, AllowedSandboxes and AllowedEnvironments as a
+// whole when it is set; one left nil is not sent and keeps its rules. All environment rules
+// for one environment must use the same AccessLevel.
 type VariableOps struct {
 	Key                  *string                        `json:"key,omitempty"`
 	Value                *string                        `json:"value,omitempty"`

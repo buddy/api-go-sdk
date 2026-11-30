@@ -288,12 +288,24 @@ func testVariableAllowedRulesUpdate(client *buddy.Client, workspace *buddy.Works
 
 func testVariableAllowedRulesClear(client *buddy.Client, workspace *buddy.Workspace, out *buddy.Variable) func(t *testing.T) {
 	return func(t *testing.T) {
-		// leaving AllowedEnvironments nil removes the environment rules as well
+		// a list left nil is not sent and keeps its rules; an empty one removes them
 		allowedPipelines := []*buddy.VariableAllowedPipeline{}
 		ops := buddy.VariableOps{
 			AllowedPipelines: &allowedPipelines,
 		}
 		variable, _, err := client.VariableService.Update(workspace.Domain, out.Id, &ops)
+		if err != nil {
+			t.Fatal(ErrorFormatted("VariableService.Patch", err))
+		}
+		err = CheckVariableAllowedRules(variable, nil, nil, out.AllowedEnvironments)
+		if err != nil {
+			t.Fatal(err)
+		}
+		allowedEnvironments := []*buddy.VariableAllowedEnvironment{}
+		ops = buddy.VariableOps{
+			AllowedEnvironments: &allowedEnvironments,
+		}
+		variable, _, err = client.VariableService.Update(workspace.Domain, out.Id, &ops)
 		if err != nil {
 			t.Fatal(ErrorFormatted("VariableService.Patch", err))
 		}
